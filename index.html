@@ -60,17 +60,18 @@
       }
     }
 
-    function updateDots(totalInitial, currentRemaining) {
+   function updateDots(totalInitial, currentRemaining) {
       const dots = dotGrid.querySelectorAll(".dot");
       if (!isRunning || totalInitial <= 0) {
         dots.forEach((dot) => dot.classList.remove("dimmed"));
         return;
       }
       const activeCount = Math.ceil((currentRemaining / totalInitial) * dots.length);
+      const dimmedCount = dots.length - activeCount;
       dots.forEach((dot, index) => {
-        dot.classList.toggle("dimmed", index >= activeCount);
+        dot.classList.toggle("dimmed", index < dimmedCount);
       });
-    }
+   }
 
     function formatClock(sec) {
       const h = Math.floor(sec / 3600);
