@@ -16,7 +16,7 @@
 
     <div class="time-inputs">
       <div class="time-pill">
-        <input id="hours-input" type="number" min="0" max="99" value="0" aria-label="Hours" />
+        <input id="hours-input" type="number" min="0" max="23" value="0" aria-label="Hours" />
         <span>hours</span>
       </div>
 
@@ -26,7 +26,7 @@
       </div>
 
       <div class="time-pill">
-        <input id="seconds-input" type="number" min="0" max="59" value="20" aria-label="Seconds" />
+        <input id="seconds-input" type="number" min="0" max="59" value="0" aria-label="Seconds" />
         <span>sec</span>
       </div>
     </div>
@@ -48,7 +48,8 @@
 
     const TOTAL_DOTS = 240; // 12 columns x 20 rows
     let timerInterval = null;
-    let remainingSeconds = 20;
+    let remainingSeconds = 0;
+    let initialTotalSeconds = 0;
     let isRunning = false;
 
     function buildDots() {
@@ -60,7 +61,7 @@
       }
     }
 
-   function updateDots(totalInitial, currentRemaining) {
+    function updateDots(totalInitial, currentRemaining) {
       const dots = dotGrid.querySelectorAll(".dot");
       if (!isRunning || totalInitial <= 0) {
         dots.forEach((dot) => dot.classList.remove("dimmed"));
@@ -71,7 +72,7 @@
       dots.forEach((dot, index) => {
         dot.classList.toggle("dimmed", index < dimmedCount);
       });
-   }
+    }
 
     function formatClock(sec) {
       const h = Math.floor(sec / 3600);
@@ -90,14 +91,20 @@
       secondsInput.value = s;
     }
 
-    function readInputsToSeconds() {
-      const h = Math.max(0, parseInt(hoursInput.value, 10) || 0);
-      const m = Math.max(0, parseInt(minutesInput.value, 10) || 0);
-      const s = Math.max(0, parseInt(secondsInput.value, 10) || 0);
-      return h * 3600 + m * 60 + s;
+    function clampField(input, min, max) {
+      let val = parseInt(input.value, 10);
+      if (Number.isNaN(val) || val < min) val = min;
+      if (val > max) val = max;
+      input.value = val;
+      return val;
     }
 
-    let initialTotalSeconds = 20;
+    function readInputsToSeconds() {
+      const h = clampField(hoursInput, 0, 23);
+      const m = clampField(minutesInput, 0, 59);
+      const s = clampField(secondsInput, 0, 59);
+      return h * 3600 + m * 60 + s;
+    }
 
     function startTimer() {
       if (isRunning) return;
@@ -122,7 +129,7 @@
           clearInterval(timerInterval);
           timerInterval = null;
           isRunning = false;
-          statusDisplay.textContent = "Done!";
+          statusDisplay.textContent = "Complete";
           syncInputsFromSeconds(0);
           updateDots(1, 1);
           return;
@@ -137,24 +144,22 @@
       clearInterval(timerInterval);
       timerInterval = null;
       isRunning = false;
-      remainingSeconds = 20;
-      initialTotalSeconds = 20;
+      remainingSeconds = 0;
+      initialTotalSeconds = 0;
       hoursInput.value = 0;
       minutesInput.value = 0;
-      secondsInput.value = 20;
+      secondsInput.value = 0;
       statusDisplay.textContent = "Ready!";
-      updateDots(20, 20);
+      updateDots(0, 0);
     }
 
-    // Select value on click so typing a new number is quick and effortless
-    [hoursInput, minutesInput, secondsInput].forEach((input) => {
-      input.addEventListener("focus", () => input.select());
-      input.addEventListener("change", () => {
-        if (!isRunning) {
-          remainingSeconds = readInputsToSeconds();
-        }
-      });
-    });
+    hoursInput.addEventListener("focus", () => hoursInput.select());
+    minutesInput.addEventListener("focus", () => minutesInput.select());
+    secondsInput.addEventListener("focus", () => secondsInput.select());
+
+    hoursInput.addEventListener("change", () => clampField(hoursInput, 0, 23));
+    minutesInput.addEventListener("change", () => clampField(minutesInput, 0, 59));
+    secondsInput.addEventListener("change", () => clampField(secondsInput, 0, 59));
 
     startBtn.addEventListener("click", startTimer);
     cancelBtn.addEventListener("click", cancelTimer);
