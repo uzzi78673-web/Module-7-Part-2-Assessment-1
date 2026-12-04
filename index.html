@@ -6,109 +6,159 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="container">
-    <h1>Countdown Timer</h1>
+<body class="timer-screen">
+  <a href="js-datetime.html" class="mini-link">JS Date &amp; Time</a>
 
-    <form id="countdown-form" class="controls">
-      <label for="target-datetime">Target Date &amp; Time</label>
-      <input id="target-datetime" type="datetime-local" required />
-      <button type="submit">Start Countdown</button>
-    </form>
+  <main class="phone-frame">
+    <div id="dot-grid" class="dot-grid" aria-hidden="true"></div>
 
-    <div id="timer-display" class="timer-grid" aria-live="polite">
-      <div class="time-box">
-        <span id="days">00</span>
-        <small>Days</small>
+    <div id="status-display" class="status-text" aria-live="polite">Ready!</div>
+
+    <div class="time-inputs">
+      <div class="time-pill">
+        <input id="hours-input" type="number" min="0" max="99" value="0" aria-label="Hours" />
+        <span>hours</span>
       </div>
-      <div class="time-box">
-        <span id="hours">00</span>
-        <small>Hours</small>
+
+      <div class="time-pill">
+        <input id="minutes-input" type="number" min="0" max="59" value="0" aria-label="Minutes" />
+        <span>min</span>
       </div>
-      <div class="time-box">
-        <span id="minutes">00</span>
-        <small>Minutes</small>
-      </div>
-      <div class="time-box">
-        <span id="seconds">00</span>
-        <small>Seconds</small>
+
+      <div class="time-pill">
+        <input id="seconds-input" type="number" min="0" max="59" value="20" aria-label="Seconds" />
+        <span>sec</span>
       </div>
     </div>
 
-    <p id="status" class="status">Pick a future date and time, then click Start Countdown.</p>
+    <div class="action-buttons">
+      <button id="start-btn" type="button" class="circle-btn">Start</button>
+      <button id="cancel-btn" type="button" class="circle-btn">Cancel</button>
+    </div>
   </main>
 
   <script>
-    const form = document.getElementById("countdown-form");
-    const targetInput = document.getElementById("target-datetime");
-    const daysEl = document.getElementById("days");
-    const hoursEl = document.getElementById("hours");
-    const minutesEl = document.getElementById("minutes");
-    const secondsEl = document.getElementById("seconds");
-    const statusEl = document.getElementById("status");
+    const dotGrid = document.getElementById("dot-grid");
+    const statusDisplay = document.getElementById("status-display");
+    const hoursInput = document.getElementById("hours-input");
+    const minutesInput = document.getElementById("minutes-input");
+    const secondsInput = document.getElementById("seconds-input");
+    const startBtn = document.getElementById("start-btn");
+    const cancelBtn = document.getElementById("cancel-btn");
 
-    let intervalId = null;
+    const TOTAL_DOTS = 240; // 12 columns x 20 rows
+    let timerInterval = null;
+    let remainingSeconds = 20;
+    let isRunning = false;
 
-    function padTwo(value) {
-      return String(value).padStart(2, "0");
+    function buildDots() {
+      dotGrid.innerHTML = "";
+      for (let i = 0; i < TOTAL_DOTS; i++) {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dotGrid.appendChild(dot);
+      }
     }
 
-    function setDefaultTarget() {
-      const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-      const localIso = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000)
-        .toISOString()
-        .slice(0, 16);
-      targetInput.value = localIso;
+    function updateDots(totalInitial, currentRemaining) {
+      const dots = dotGrid.querySelectorAll(".dot");
+      if (!isRunning || totalInitial <= 0) {
+        dots.forEach((dot) => dot.classList.remove("dimmed"));
+        return;
+      }
+      const activeCount = Math.ceil((currentRemaining / totalInitial) * dots.length);
+      dots.forEach((dot, index) => {
+        dot.classList.toggle("dimmed", index >= activeCount);
+      });
     }
 
-    function updateCountdown(targetMs) {
-      const nowMs = Date.now();
-      const diffMs = targetMs - nowMs;
+    function formatClock(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
 
-      if (diffMs <= 0) {
-        clearInterval(intervalId);
-        intervalId = null;
-        daysEl.textContent = "00";
-        hoursEl.textContent = "00";
-        minutesEl.textContent = "00";
-        secondsEl.textContent = "00";
-        statusEl.textContent = "Time is up!";
+    function syncInputsFromSeconds(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      hoursInput.value = h;
+      minutesInput.value = m;
+      secondsInput.value = s;
+    }
+
+    function readInputsToSeconds() {
+      const h = Math.max(0, parseInt(hoursInput.value, 10) || 0);
+      const m = Math.max(0, parseInt(minutesInput.value, 10) || 0);
+      const s = Math.max(0, parseInt(secondsInput.value, 10) || 0);
+      return h * 3600 + m * 60 + s;
+    }
+
+    let initialTotalSeconds = 20;
+
+    function startTimer() {
+      if (isRunning) return;
+
+      const total = readInputsToSeconds();
+      if (total <= 0) {
+        statusDisplay.textContent = "Set time!";
         return;
       }
 
-      const totalSeconds = Math.floor(diffMs / 1000);
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
+      initialTotalSeconds = total;
+      remainingSeconds = total;
+      isRunning = true;
+      statusDisplay.textContent = formatClock(remainingSeconds);
+      updateDots(initialTotalSeconds, remainingSeconds);
 
-      daysEl.textContent = padTwo(days);
-      hoursEl.textContent = padTwo(hours);
-      minutesEl.textContent = padTwo(minutes);
-      secondsEl.textContent = padTwo(seconds);
-      statusEl.textContent = "Counting down to: " + new Date(targetMs).toLocaleString();
-    }
-
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const targetMs = new Date(targetInput.value).getTime();
-
-      if (Number.isNaN(targetMs)) {
-        statusEl.textContent = "Please choose a valid date and time.";
-        return;
-      }
-
-      if (intervalId !== null) {
-        clearInterval(intervalId);
-      }
-
-      updateCountdown(targetMs);
-      intervalId = setInterval(function () {
-        updateCountdown(targetMs);
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          clearInterval(timerInterval);
+          timerInterval = null;
+          isRunning = false;
+          statusDisplay.textContent = "Done!";
+          syncInputsFromSeconds(0);
+          updateDots(1, 1);
+          return;
+        }
+        statusDisplay.textContent = formatClock(remainingSeconds);
+        syncInputsFromSeconds(remainingSeconds);
+        updateDots(initialTotalSeconds, remainingSeconds);
       }, 1000);
+    }
+
+    function cancelTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      isRunning = false;
+      remainingSeconds = 20;
+      initialTotalSeconds = 20;
+      hoursInput.value = 0;
+      minutesInput.value = 0;
+      secondsInput.value = 20;
+      statusDisplay.textContent = "Ready!";
+      updateDots(20, 20);
+    }
+
+    // Select value on click so typing a new number is quick and effortless
+    [hoursInput, minutesInput, secondsInput].forEach((input) => {
+      input.addEventListener("focus", () => input.select());
+      input.addEventListener("change", () => {
+        if (!isRunning) {
+          remainingSeconds = readInputsToSeconds();
+        }
+      });
     });
 
-    setDefaultTarget();
+    startBtn.addEventListener("click", startTimer);
+    cancelBtn.addEventListener("click", cancelTimer);
+
+    buildDots();
   </script>
 </body>
 </html>
