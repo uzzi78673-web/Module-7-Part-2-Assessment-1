@@ -92,34 +92,34 @@ body.timer-screen {
   gap: 5px;
   padding: 0 8px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
 }
 
-.time-pill input {
-  width: 42px;
+.time-pill select {
   border: none;
   background: transparent;
   color: #222222;
   font-size: 1.05rem;
-  text-align: right;
   font-family: inherit;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-align-last: right;
+  cursor: pointer;
   outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2px;
 }
 
-.time-pill input:focus {
+.time-pill select:focus {
   outline: 1px dashed #555555;
   border-radius: 3px;
 }
 
-/* Hide number spinners for clean look */
-.time-pill input::-webkit-outer-spin-button,
-.time-pill input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.time-pill input[type="number"] {
-  -moz-appearance: textfield;
+.time-pill select:disabled {
+  color: #222222;
+  opacity: 1;
+  cursor: default;
 }
 
 .time-pill span {
