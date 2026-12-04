@@ -16,17 +16,17 @@
 
     <div class="time-inputs">
       <div class="time-pill">
-        <input id="hours-input" type="number" min="0" max="23" value="0" aria-label="Hours" />
+        <select id="hours-input" aria-label="Hours"></select>
         <span>hours</span>
       </div>
 
       <div class="time-pill">
-        <input id="minutes-input" type="number" min="0" max="59" value="0" aria-label="Minutes" />
+        <select id="minutes-input" aria-label="Minutes"></select>
         <span>min</span>
       </div>
 
       <div class="time-pill">
-        <input id="seconds-input" type="number" min="0" max="59" value="0" aria-label="Seconds" />
+        <select id="seconds-input" aria-label="Seconds"></select>
         <span>sec</span>
       </div>
     </div>
@@ -51,6 +51,17 @@
     let remainingSeconds = 0;
     let initialTotalSeconds = 0;
     let isRunning = false;
+
+    function populateSelect(selectEl, maxVal) {
+      selectEl.innerHTML = "";
+      for (let i = 0; i <= maxVal; i++) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = i;
+        selectEl.appendChild(option);
+      }
+      selectEl.value = "0";
+    }
 
     function buildDots() {
       dotGrid.innerHTML = "";
@@ -86,24 +97,22 @@
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
       const s = sec % 60;
-      hoursInput.value = h;
-      minutesInput.value = m;
-      secondsInput.value = s;
-    }
-
-    function clampField(input, min, max) {
-      let val = parseInt(input.value, 10);
-      if (Number.isNaN(val) || val < min) val = min;
-      if (val > max) val = max;
-      input.value = val;
-      return val;
+      hoursInput.value = String(h);
+      minutesInput.value = String(m);
+      secondsInput.value = String(s);
     }
 
     function readInputsToSeconds() {
-      const h = clampField(hoursInput, 0, 23);
-      const m = clampField(minutesInput, 0, 59);
-      const s = clampField(secondsInput, 0, 59);
+      const h = parseInt(hoursInput.value, 10) || 0;
+      const m = parseInt(minutesInput.value, 10) || 0;
+      const s = parseInt(secondsInput.value, 10) || 0;
       return h * 3600 + m * 60 + s;
+    }
+
+    function setSelectsDisabled(disabled) {
+      hoursInput.disabled = disabled;
+      minutesInput.disabled = disabled;
+      secondsInput.disabled = disabled;
     }
 
     function startTimer() {
@@ -118,6 +127,7 @@
       initialTotalSeconds = total;
       remainingSeconds = total;
       isRunning = true;
+      setSelectsDisabled(true);
       statusDisplay.textContent = formatClock(remainingSeconds);
       updateDots(initialTotalSeconds, remainingSeconds);
 
@@ -129,6 +139,7 @@
           clearInterval(timerInterval);
           timerInterval = null;
           isRunning = false;
+          setSelectsDisabled(false);
           statusDisplay.textContent = "Complete";
           syncInputsFromSeconds(0);
           updateDots(1, 1);
@@ -144,27 +155,23 @@
       clearInterval(timerInterval);
       timerInterval = null;
       isRunning = false;
+      setSelectsDisabled(false);
       remainingSeconds = 0;
       initialTotalSeconds = 0;
-      hoursInput.value = 0;
-      minutesInput.value = 0;
-      secondsInput.value = 0;
+      hoursInput.value = "0";
+      minutesInput.value = "0";
+      secondsInput.value = "0";
       statusDisplay.textContent = "Ready!";
       updateDots(0, 0);
     }
 
-    hoursInput.addEventListener("focus", () => hoursInput.select());
-    minutesInput.addEventListener("focus", () => minutesInput.select());
-    secondsInput.addEventListener("focus", () => secondsInput.select());
-
-    hoursInput.addEventListener("change", () => clampField(hoursInput, 0, 23));
-    minutesInput.addEventListener("change", () => clampField(minutesInput, 0, 59));
-    secondsInput.addEventListener("change", () => clampField(secondsInput, 0, 59));
+    populateSelect(hoursInput, 23);
+    populateSelect(minutesInput, 59);
+    populateSelect(secondsInput, 59);
+    buildDots();
 
     startBtn.addEventListener("click", startTimer);
     cancelBtn.addEventListener("click", cancelTimer);
-
-    buildDots();
   </script>
 </body>
 </html>
