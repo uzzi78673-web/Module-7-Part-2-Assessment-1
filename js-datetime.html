@@ -6,32 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main class="container">
-    <h1>JavaScript Date &amp; Time</h1>
-    <p class="status">Live values from JavaScript's built-in <code>Date</code> object.</p>
-
-    <div class="info-card">
-      <p><strong>Local Date &amp; Time:</strong> <span id="local-datetime">Loading...</span></p>
-      <p><strong>UTC Date &amp; Time:</strong> <span id="utc-datetime">Loading...</span></p>
-      <p><strong>Timestamp (ms since 1970):</strong> <span id="timestamp-ms">Loading...</span></p>
-      <p><strong>Timezone Offset (minutes):</strong> <span id="tz-offset">Loading...</span></p>
-    </div>
-
-    <a href="index.html" class="nav-link">Back to Countdown Timer</a>
+<body class="timer-screen">
+  <main class="datetime-card">
+    <h1>JS Date &amp; Time</h1>
+    <p><strong>Local:</strong> <span id="local-time">Loading...</span></p>
+    <p><strong>UTC:</strong> <span id="utc-time">Loading...</span></p>
+    <p><strong>Timestamp (ms):</strong> <span id="ms-time">Loading...</span></p>
+    <a href="index.html" class="back-btn">Back to Timer</a>
   </main>
 
   <script>
-    function renderDateTimeInfo() {
+    function updateDateTime() {
       const now = new Date();
-      document.getElementById("local-datetime").textContent = now.toString();
-      document.getElementById("utc-datetime").textContent = now.toUTCString();
-      document.getElementById("timestamp-ms").textContent = now.getTime();
-      document.getElementById("tz-offset").textContent = now.getTimezoneOffset();
+      document.getElementById("local-time").textContent = now.toString();
+      document.getElementById("utc-time").textContent = now.toUTCString();
+      document.getElementById("ms-time").textContent = now.getTime();
     }
 
-    renderDateTimeInfo();
-    setInterval(renderDateTimeInfo, 1000);
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
   </script>
 </body>
 </html>
