@@ -1,1 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>JS Date &amp; Time</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>JavaScript Date &amp; Time</h1>
+    <p class="status">Live values from JavaScript's built-in <code>Date</code> object.</p>
 
+    <div class="info-card">
+      <p><strong>Local Date &amp; Time:</strong> <span id="local-datetime">Loading...</span></p>
+      <p><strong>UTC Date &amp; Time:</strong> <span id="utc-datetime">Loading...</span></p>
+      <p><strong>Timestamp (ms since 1970):</strong> <span id="timestamp-ms">Loading...</span></p>
+      <p><strong>Timezone Offset (minutes):</strong> <span id="tz-offset">Loading...</span></p>
+    </div>
+
+    <a href="index.html" class="nav-link">Back to Countdown Timer</a>
+  </main>
+
+  <script>
+    function renderDateTimeInfo() {
+      const now = new Date();
+      document.getElementById("local-datetime").textContent = now.toString();
+      document.getElementById("utc-datetime").textContent = now.toUTCString();
+      document.getElementById("timestamp-ms").textContent = now.getTime();
+      document.getElementById("tz-offset").textContent = now.getTimezoneOffset();
+    }
+
+    renderDateTimeInfo();
+    setInterval(renderDateTimeInfo, 1000);
+  </script>
+</body>
+</html>
